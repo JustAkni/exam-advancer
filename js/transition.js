@@ -1,0 +1,91 @@
+/* =====================================================================
+   js/transition.js — анимация перехода между страницами.
+
+   Как выглядит: клик по внутренней ссылке → окно размывается, а по экрану
+   «лепестками» падают торты 🍰, печенье 🍪 и чай 🍵 — их сносит ветром, и всё
+   исчезает вместе с окном. Новая страница выходит из размытия, а последние
+   «лепестки» ещё долетают.
+
+   Как устроено:
+   • слой .pt-layer (backdrop-filter: blur) + .petal — см. блок «ПЕРЕХОД» в style.css;
+   • перед уходом ставится флаг sessionStorage 'pt'; маленький скрипт в <head> новой
+     страницы видит его и ставит html.pt-arrive — размытие закрывает экран ДО первой
+     отрисовки (без вспышки) и потом само сходит на нет.
+   • Выключается: в ⚙ → «Украшения» → «Анимация перехода» или если в системе включено
+     «уменьшить движение». Тогда страницы переключаются мгновенно.
+   Ссылки с target="_blank", download, якоря и чужие сайты не трогаются.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var busy = false, layer = null;
+  var ITEMS = ['🍰', '🍪', '🍵', '🍰', '🍪', '🍵', '🍰', '🍪'];   // чай — в каждой «горсти»
+  var LEAVE_MS = 850;
+
+  function enabled() {
+    if (reduce) return false;
+    try { var f = JSON.parse(localStorage.getItem('fx.v1') || 'null'); return !(f && f.transit === false); } catch (e) { return true; }
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  /* count «лепестков»; arrive — быстрые, долетающие остатки на новой странице */
+  function petals(count, arrive) {
+    var box = document.createElement('div');
+    box.className = 'pt-layer' + (arrive ? ' arrive' : '');
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('div'), s = document.createElement('span');
+      p.className = 'petal'; s.textContent = ITEMS[i % ITEMS.length];
+      var dur = arrive ? rnd(0.7, 1.1) : rnd(0.75, 1.0);
+      p.style.setProperty('--x', rnd(-5, 95) + 'vw');
+      p.style.setProperty('--fs', rnd(1.5, 3.1) + 'rem');
+      p.style.setProperty('--dur', dur + 's');
+      p.style.setProperty('--delay', (arrive ? rnd(0, 0.15) : rnd(0, 0.3)) + 's');
+      s.style.setProperty('--dx', rnd(18, 70) + 'vw');        // ветер сносит вправо, к концу сильнее
+      s.style.setProperty('--r0', rnd(-40, 40) + 'deg');
+      s.style.setProperty('--r1', rnd(160, 540) * (Math.random() < 0.5 ? -1 : 1) + 'deg');
+      p.appendChild(s); box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function go(url) {
+    if (busy) return;
+    busy = true;
+    layer = petals(window.innerWidth < 700 ? 14 : 24, false);
+    void layer.offsetWidth;                     // зафиксировать начальное состояние, затем запустить размытие
+    layer.classList.add('go');
+    try { sessionStorage.setItem('pt', '1'); } catch (e) { /* приватный режим */ }
+    setTimeout(function () { window.location.href = url; }, LEAVE_MS);
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!enabled() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    var u;
+    try { u = new URL(a.href, window.location.href); } catch (err) { return; }
+    if (u.origin !== window.location.origin) return;
+    if (u.pathname === window.location.pathname && u.search === window.location.search) return; // тот же адрес / якорь
+    e.preventDefault();
+    go(u.href);
+  });
+
+  /* новая страница: дать долететь паре «лепестков» и снять флаг размытия */
+  function arrived() {
+    var h = document.documentElement;
+    if (!h.classList.contains('pt-arrive')) return;
+    if (enabled()) { var l = petals(10, true); setTimeout(function () { l.remove(); }, 1500); }
+    setTimeout(function () { h.classList.remove('pt-arrive'); }, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrived); else arrived();
+
+  /* «Назад» из кэша браузера: убрать застывший слой */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      busy = false;
+      if (layer) { layer.remove(); layer = null; }
+      document.documentElement.classList.remove('pt-arrive');
+    }
+  });
+})();
