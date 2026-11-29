@@ -71,7 +71,11 @@
 
 /* ===== БАЗА ===== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
+<<<<<<< HEAD
 html { -webkit-text-size-adjust: 100%; --hb: 64px; }   /* --hb: высота шапки, её обновляет layout.js */
+=======
+html { -webkit-text-size-adjust: 100%; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 body {
   font-family: var(--font); font-weight: 500; line-height: 1.55; color: var(--ink);
   min-height: 100vh; background: #2a1e17 var(--scene, none) center / cover fixed no-repeat;
@@ -84,6 +88,7 @@ a { color: var(--accent); }
 .muted { color: var(--ink-soft); }
 .hidden { display: none !important; }
 h1, h2, h3 { font-weight: 800; }
+<<<<<<< HEAD
 .container { width: 100%; max-width: 900px; margin: 0 auto; padding: 28px 20px 40px; }
 button { font-family: inherit; }
 
@@ -110,11 +115,31 @@ button { font-family: inherit; }
   transition: transform 0.2s cubic-bezier(.3,1.6,.5,1);
 }
 .hb-btn:hover { transform: translateY(-2px) rotate(-10deg) scale(1.08); }
+=======
+.container { width: 100%; max-width: 900px; margin: 0 auto; padding: 56px 20px 40px; }
+button { font-family: inherit; }
+
+/* ===== КНОПКА ТЕМЫ (создаёт layout.js) ===== */
+.fab {
+  position: fixed; top: 12px; right: 14px; z-index: 5000;
+  width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.3rem;
+  background: var(--wood-grain); color: var(--paper); border: 2px solid var(--wood-dark);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255,255,255,.25);
+  transition: transform 0.25s cubic-bezier(.3,1.6,.5,1);
+}
+.fab-design { right: 68px; }
+.fab:hover { transform: rotate(-12deg) scale(1.1); }
+.hot-bar { display: none; }   /* шапка видна только в старом дизайне */
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 
 /* ===== ДЕРЕВЯННАЯ РАМА (общий приём) ===== */
 .framed, .question-block, .results-container, .panel, .timer-bar, .info-card {
   border: 10px solid transparent; border-radius: 12px;
+<<<<<<< HEAD
   background-image: linear-gradient(var(--paper), var(--paper)), var(--frame-art);
+=======
+  background-image: linear-gradient(var(--paper), var(--paper)), var(--wood-grain);
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
   background-origin: padding-box, border-box; background-clip: padding-box, border-box;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   color: var(--ink);
@@ -154,12 +179,20 @@ body.home-lock { overflow: hidden; }   /* только главная: доск�
 .scene { position: fixed; inset: 0; }
 
 .game-title {
+<<<<<<< HEAD
   position: fixed; top: calc(var(--hb) + 3vh); left: 4vw; z-index: 15; max-width: 80vw;
+=======
+  position: fixed; top: 4vh; left: 4vw; z-index: 15; max-width: 80vw;
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
   rotate: -4deg; transform-origin: left top; pointer-events: none;
   animation: titleIn 0.7s var(--d0) cubic-bezier(.2,1.2,.4,1) backwards;
 }
 .scene[data-side="top"] .game-title { top: auto; bottom: 4vh; }
+<<<<<<< HEAD
 .scene[data-side="left"] .game-title { left: auto; right: 4vw; transform-origin: right top; text-align: right; }
+=======
+.scene[data-side="left"] .game-title { left: auto; right: 4vw; top: 11vh; transform-origin: right top; text-align: right; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 .game-title h1 {
   font-size: clamp(2.4rem, 8vw, 4.6rem); line-height: 1; margin: 0; font-weight: 800; letter-spacing: 1px;
   color: #fff6e0; -webkit-text-stroke: 7px #4d311c; paint-order: stroke fill;
@@ -171,13 +204,18 @@ body.home-lock { overflow: hidden; }   /* только главная: доск�
   box-shadow: 0 4px 8px rgba(0,0,0,.4); rotate: 1.5deg;
 }
 .game-notice {
+<<<<<<< HEAD
   position: fixed; z-index: 16; top: calc(var(--hb) + 20vh); left: 4vw; max-width: min(420px, 86vw);
+=======
+  position: fixed; z-index: 16; top: 22vh; left: 4vw; max-width: min(420px, 86vw);
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
   padding: 10px 14px; border-radius: 6px; font-size: 13px; background: var(--paper); color: var(--bad-text);
   border-left: 5px solid var(--bad); box-shadow: var(--shadow);
 }
 .game-notice ul { margin: 4px 0 0 18px; }
 
 /* --- наклонная панель с кнопками --- */
+<<<<<<< HEAD
 .dock { position: fixed; z-index: 20; --angle-n: -16; rotate: calc(var(--angle-n) * 1deg); scale: var(--dock-scale); }
 .dock[data-flow="row"] { width: min(86vw, 860px); }
 .dock[data-flow="column"] { width: min(330px, 80vw); height: min(68vh, 560px); }
@@ -186,11 +224,23 @@ body.home-lock { overflow: hidden; }   /* только главная: доск�
 .dock[data-side="center"] { left: 50%; top: calc(50% + var(--hb) / 2); translate: -50% -50%; }
 .dock[data-side="left"] { left: 8vw; top: calc(50% + var(--hb) / 2); translate: 0 -50%; }
 .dock[data-side="right"] { right: 8vw; top: calc(50% + var(--hb) / 2); translate: 0 -50%; }
+=======
+.dock { position: fixed; z-index: 20; --angle-n: -16; rotate: calc(var(--angle-n) * 1deg); }
+.dock[data-flow="row"] { width: min(86vw, 860px); }
+.dock[data-flow="column"] { width: min(330px, 80vw); height: min(68vh, 560px); }
+.dock[data-side="bottom"] { left: 50%; bottom: calc(40px + 7vh); translate: -50% 0; }
+.dock[data-side="top"] { left: 50%; top: calc(40px + 9vh); translate: -50% 0; }
+.dock[data-side="left"] { left: 6vw; top: 50%; translate: 0 -50%; }
+.dock[data-side="right"] { right: 6vw; top: 50%; translate: 0 -50%; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 .dock[data-side="bottom"] { --from: translateY(130%); }
 .dock[data-side="top"] { --from: translateY(-130%); }
 .dock[data-side="left"] { --from: translateX(-130%); }
 .dock[data-side="right"] { --from: translateX(130%); }
+<<<<<<< HEAD
 .dock[data-side="center"] { --from: translateY(40%) scale(0.85); }
+=======
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 
 .board-frame {
   position: relative; height: 100%; padding: 14px; border-radius: 14px;
@@ -199,7 +249,11 @@ body.home-lock { overflow: hidden; }   /* только главная: доск�
     radial-gradient(circle at calc(100% - 7px) 7px, #e8d6b4 0 2px, #2d1b0d 2.5px 3.5px, transparent 4px),
     radial-gradient(circle at 7px calc(100% - 7px), #e8d6b4 0 2px, #2d1b0d 2.5px 3.5px, transparent 4px),
     radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #e8d6b4 0 2px, #2d1b0d 2.5px 3.5px, transparent 4px),
+<<<<<<< HEAD
     var(--frame-art);
+=======
+    var(--wood-grain);
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
   box-shadow: 0 14px 30px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.25), inset 0 -3px 0 rgba(0,0,0,.3);
   animation: dockIn 0.8s var(--d0) cubic-bezier(.2,1.1,.35,1) backwards;
 }
@@ -332,7 +386,11 @@ input[type="range"] { accent-color: var(--wood-2); width: 220px; max-width: 100%
 .exam-box { margin-top: 12px; padding: 14px 16px; border-radius: 10px; background: var(--paper-2); border: 2px dashed var(--accent-warm); }
 
 /* --- таймер --- */
+<<<<<<< HEAD
 .timer-bar { position: sticky; top: calc(var(--hb) + 8px); z-index: 900; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 16px; margin-bottom: 16px; font-size: 1.2rem; font-weight: 800; }
+=======
+.timer-bar { position: sticky; top: 8px; z-index: 900; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 16px; margin-bottom: 16px; font-size: 1.2rem; font-weight: 800; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 .timer-bar .mode-badge { font-size: 0.8rem; padding: 3px 12px; border-radius: 12px; background: var(--accent-warm); color: #fff; }
 .timer-bar .timer-sep { color: var(--ink-soft); font-weight: 400; }
 .timer-bar .timer-total { opacity: 0.55; }
@@ -465,11 +523,30 @@ details.panel[open] > summary { margin-bottom: 10px; }
 @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 @keyframes pulse { 50% { opacity: 0.55; } }
 
+<<<<<<< HEAD
 /* переход между страницами — см. блок «ПЕРЕХОД» ниже */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
   .pt-layer, html.pt-arrive::after, .snowfall { display: none !important; }
+=======
+/* --- переход между страницами: деревянный «занавес» по диагонали --- */
+.curtain, html.pt-arrive::after {
+  content: ''; position: fixed; top: 0; bottom: 0; left: -45vw; right: -45vw; z-index: 99999; pointer-events: none;
+  background: linear-gradient(90deg, var(--paper) 0 14px, transparent 14px), var(--wood-grain);
+  border-right: 3px solid var(--wood-dark);
+}
+.curtain { transform: translateX(-135%) skewX(-16deg); }
+.curtain.go { animation: curtainIn 0.42s cubic-bezier(.7, 0, .3, 1) forwards; }
+@keyframes curtainIn { to { transform: translateX(0) skewX(-16deg); } }
+html.pt-arrive::after { transform: skewX(-16deg); animation: curtainOut 0.6s 0.12s cubic-bezier(.7, 0, .3, 1) forwards; }
+@keyframes curtainOut { from { transform: translateX(0) skewX(-16deg); } to { transform: translateX(135%) skewX(-16deg); } }
+html.pt-arrive { --d0: 0.35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+  .curtain { display: none; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 }
 
 /* =====================================================================
@@ -487,6 +564,7 @@ details.panel[open] > summary { margin-bottom: 10px; }
   .cork { padding: 20px 12px 12px; gap: 14px; }
   .game-title { top: 3vh; left: 5vw; }
   .game-notice { top: 20vh; }
+<<<<<<< HEAD
   .container { padding: 18px 12px 30px; }
   .hot-bar { gap: 6px; padding: 6px 12px; }
   .logo-area { order: 1; flex: 1; font-size: 1.1rem; }
@@ -495,6 +573,11 @@ details.panel[open] > summary { margin-bottom: 10px; }
   .nav-btn-text { padding: 5px 10px; font-size: 0.8rem; }
   .hb-btn { width: 36px; height: 36px; font-size: 1rem; }
   .dock { scale: min(var(--dock-scale), 1.12); }
+=======
+  .container { padding: 60px 12px 30px; }
+  .fab { top: 8px; right: 10px; width: 42px; height: 42px; }
+  .fab-design { right: 58px; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
   .admin-layout, .exchange { grid-template-columns: 1fr; }
   .question-block { padding: 14px; border-width: 8px; }
   .question-text { font-size: 1rem; }
@@ -505,7 +588,11 @@ details.panel[open] > summary { margin-bottom: 10px; }
   .navigation-panel .finish-btn, .navigation-panel .home-btn, .navigation-panel .btn-warning { grid-column: span 2; }
   .grid { gap: 6px; }
   .grid-question { width: 32px; height: 32px; font-size: 11px; }
+<<<<<<< HEAD
   .timer-bar { font-size: 1rem; top: calc(var(--hb) + 6px); }
+=======
+  .timer-bar { font-size: 1rem; top: 6px; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
   .results-container { padding: 16px; }
   .compiler-grid, .row-fields { grid-template-columns: 1fr; }
   .assistant-bubble { bottom: 12px; right: 10px; }
@@ -515,6 +602,145 @@ details.panel[open] > summary { margin-bottom: 10px; }
 @media (max-height: 520px) and (orientation: landscape) {
   .game-title h1 { font-size: 2rem; }
   .game-title p { display: none; }
+<<<<<<< HEAD
+=======
+}
+
+/* =====================================================================
+   КЛАССИЧЕСКИЙ ДИЗАЙН (красно-белый) — включается кнопкой 🕰️ в углу,
+   атрибут <html data-design="classic">. Те же страницы и функции, другой вид.
+   Принцип: переопределяем переменные (деревянные детали становятся плоскими
+   красными), а структуру главной (доска → обычный список) правим ниже.
+   Чтобы поменять оттенок — правьте --red / --red-dark в первой строке блока.
+   ===================================================================== */
+html[data-design="classic"] {
+  --red: #dc3545; --red-dark: #b02a37; --red-light: #fdecee;
+  --wood-1: #e24b5a; --wood-2: #c62c3c; --wood-dark: #9e1f2d;
+  --wood-grain: linear-gradient(180deg, #e24b5a, #c62c3c);
+  --paper: #ffffff; --paper-2: #fdecee; --ink: #333333; --ink-soft: #6b7280;
+  --accent: #dc3545; --accent-warm: #dc3545;
+  --card: #ffffff; --card-hover: #fdecee; --border: rgba(0, 0, 0, 0.12); --input-bg: #ffffff;
+  --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  --selected-bg: #e3f2fd; --selected-accent: #2196f3;
+  --font: 'Segoe UI', Arial, sans-serif;
+}
+html[data-design="classic"][data-theme="dark"] {
+  --wood-1: #d14352; --wood-2: #b02a37; --wood-dark: #7d1b26;
+  --wood-grain: linear-gradient(180deg, #d14352, #b02a37);
+  --paper: #1e1e1e; --paper-2: #2c1a1d; --ink: #e0e0e0; --ink-soft: #a0a0a0;
+  --card: #1e1e1e; --card-hover: #3a2326; --border: rgba(255, 255, 255, 0.12); --input-bg: #2a2a2a;
+  --shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  --selected-bg: #1a3b5c; --selected-accent: #4da3ff;
+  --ok-bg: #1b4d2e; --ok-text: #d4edda; --bad-bg: #5c1e23; --bad-text: #f8d7da;
+}
+html[data-design="classic"] body { background: #f4f5f7; }
+html[data-design="classic"][data-theme="dark"] body { background: #121212; }
+html[data-design="classic"] body::before { display: none; }
+html[data-design="classic"] body.home-lock { overflow: auto; }
+
+/* шапка */
+html[data-design="classic"] .hot-bar {
+  display: flex; position: sticky; top: 0; z-index: 1000; align-items: center; flex-wrap: wrap; gap: 12px;
+  min-height: 60px; padding: 8px 130px 8px 20px; background: var(--card);
+  border-bottom: 3px solid var(--red); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+html[data-design="classic"][data-theme="dark"] .hot-bar { background: #1a1a1a; }
+html[data-design="classic"] .logo-area { font-weight: 800; font-size: 1.3rem; color: var(--red); text-decoration: none; }
+html[data-design="classic"] .top-nav-links { display: flex; flex: 1; flex-wrap: wrap; gap: 10px; justify-content: center; }
+html[data-design="classic"] .nav-btn-text {
+  display: inline-block; padding: 8px 15px; border-radius: 12px; border: 2px solid transparent;
+  background: rgba(220, 53, 69, 0.1); color: var(--ink); text-decoration: none; font-weight: 600; transition: all 0.25s ease;
+}
+html[data-design="classic"] .nav-btn-text:hover, html[data-design="classic"] .nav-btn-text.active {
+  background: rgba(220, 53, 69, 0.2); border-color: var(--red); transform: translateY(-2px);
+}
+html[data-design="classic"] .fab { background: var(--card); color: var(--ink); border: 2px solid var(--red); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); }
+
+/* главная: доска превращается в обычный список */
+html[data-design="classic"] .scene { position: static; max-width: 900px; margin: 0 auto; padding: 24px 20px 40px; }
+html[data-design="classic"] .game-title {
+  position: static; rotate: none; max-width: none; pointer-events: auto; margin: 0 0 20px; padding: 22px 28px; text-align: left !important;
+  background: var(--card); border-radius: 14px; border-bottom: 4px solid var(--red); box-shadow: var(--shadow);
+}
+html[data-design="classic"] .game-title h1 { font-size: 2.3rem; color: var(--red); -webkit-text-stroke: 0; text-shadow: none; letter-spacing: 0; }
+html[data-design="classic"] .game-title p { display: block; margin-top: 4px; padding: 0; rotate: none; background: none; border: 0; box-shadow: none; color: var(--ink-soft); font-weight: 500; text-shadow: none; }
+html[data-design="classic"] .game-notice { position: static; max-width: none; margin-bottom: 16px; }
+html[data-design="classic"] .dock,
+html[data-design="classic"] .dock[data-flow], html[data-design="classic"] .dock[data-side] {
+  position: static !important; rotate: none !important; translate: none !important; width: auto !important; height: auto !important;
+}
+html[data-design="classic"] .board-frame { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+html[data-design="classic"] .cork {
+  display: grid !important; grid-template-columns: 1fr; gap: 15px; padding: 0; height: auto;
+  background: none; box-shadow: none; overflow: visible !important;
+}
+html[data-design="classic"] .note,
+html[data-design="classic"] .dock[data-flow] .note {
+  width: 100%; min-height: 0; padding: 18px 24px; background: var(--card); transform: none; border-radius: 15px;
+  border-left: 5px solid var(--red); box-shadow: var(--shadow);
+}
+html[data-design="classic"] .note::before { display: none; }
+html[data-design="classic"] a.note, html[data-design="classic"] button.note { display: block; text-align: left; }
+html[data-design="classic"] button.note.note-view { display: none; }
+html[data-design="classic"] .note > .note-title { display: inline; }
+html[data-design="classic"] .note > .note-sub { display: block; }
+html[data-design="classic"] .note:hover { transform: translateX(10px) translateY(-2px); background: var(--card-hover); box-shadow: var(--shadow); }
+html[data-design="classic"] .note-title { font-size: 1.1rem; font-weight: 600; }
+html[data-design="classic"] .note-ico { display: inline; margin-right: 6px; font-size: 1.1rem; }
+
+
+/* карточки, заголовки, кнопки */
+html[data-design="classic"] h2#categoryTitle, html[data-design="classic"] .info-card h1 {
+  display: block; rotate: none; margin-bottom: 20px; padding: 18px 24px; font-size: 1.5rem; font-weight: 700; color: var(--red);
+  text-shadow: none; background: var(--card); border: 0; border-bottom: 4px solid var(--red); border-radius: 14px; box-shadow: var(--shadow);
+}
+html[data-design="classic"] .info-card h1 { display: inline-block; padding: 0; margin-bottom: 8px; border: 0; box-shadow: none; background: none; }
+html[data-design="classic"] .question-block, html[data-design="classic"] .results-container,
+html[data-design="classic"] .panel, html[data-design="classic"] .info-card, html[data-design="classic"] .timer-bar,
+html[data-design="classic"] .sheet, html[data-design="classic"] .framed {
+  border: 0; border-left: 5px solid var(--red); border-radius: 14px;
+  background: var(--card); background-image: none; box-shadow: var(--shadow);
+}
+html[data-design="classic"] .results-container { border-left: 0; border-top: 5px solid var(--red); }
+html[data-design="classic"] .question-grid { background: var(--card); border: 0; }
+html[data-design="classic"] .btn, html[data-design="classic"] .navigation-panel .btn.finish-btn {
+  background: var(--red); border-color: var(--red); color: #fff; text-shadow: none; border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.25);
+}
+html[data-design="classic"] .btn:hover:not(:disabled) { background: var(--red-dark); border-color: var(--red-dark); filter: none; box-shadow: 0 6px 14px rgba(220, 53, 69, 0.3); }
+html[data-design="classic"] .btn-ghost, html[data-design="classic"] .navigation-panel .btn {
+  background: var(--card); color: var(--ink); border: 2px solid var(--border); box-shadow: none;
+}
+html[data-design="classic"] .btn-ghost:hover:not(:disabled), html[data-design="classic"] .navigation-panel .btn:hover:not(:disabled) {
+  background: var(--card-hover); border-color: var(--red); box-shadow: none;
+}
+html[data-design="classic"] .btn-warning, html[data-design="classic"] .btn-danger, html[data-design="classic"] .navigation-panel .btn.btn-warning {
+  background: #6c757d; border-color: #6c757d; color: #fff; box-shadow: none;
+}
+html[data-design="classic"] .navigation-panel .btn.finish-btn:hover:not(:disabled) { background: var(--red-dark); }
+html[data-design="classic"] .answer { background: var(--card); box-shadow: none; border-radius: 10px; }
+html[data-design="classic"] .answer:hover:not(:disabled) { transform: translateX(5px); background: var(--card-hover); border-color: var(--red); }
+html[data-design="classic"] .answer.selected { border-color: var(--selected-accent); box-shadow: none; }
+html[data-design="classic"] .answer.correct, html[data-design="classic"] .answer.wrong { box-shadow: none; }
+html[data-design="classic"] .stat-item, html[data-design="classic"] .review details, html[data-design="classic"] .grid-question { background: var(--card); }
+html[data-design="classic"] .grid-question:hover { transform: scale(1.12); }
+html[data-design="classic"] .grid-question.current { box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.4); }
+html[data-design="classic"] .grid-question.skipped { background: #fff3cd; }
+html[data-design="classic"] .disc-item { background: var(--card); box-shadow: none; }
+html[data-design="classic"] .note-del { color: var(--ink-soft); }
+html[data-design="classic"] .results-percent, html[data-design="classic"] .time-value { color: var(--red); }
+html[data-design="classic"] .assistant-popup { border-color: var(--red); }
+html[data-design="classic"] .assistant-ctrl-btn { background: var(--card); border-color: var(--red); box-shadow: none; }
+
+@media (max-width: 700px) {
+  html[data-design="classic"] .hot-bar { padding: 8px 100px 8px 12px; gap: 6px; }
+  html[data-design="classic"] .top-nav-links { flex: 1 1 100%; justify-content: flex-start; gap: 6px; }
+  html[data-design="classic"] .nav-btn-text { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+  html[data-design="classic"] .scene { padding: 14px 12px 30px; }
+  html[data-design="classic"] .game-title h1 { font-size: 1.7rem; }
+  html[data-design="classic"] .note:hover { transform: none; }
+  html[data-design="classic"] .fab { top: 10px; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 }
 
 /* =====================================================================

@@ -106,6 +106,7 @@
     });
   }
 
+<<<<<<< HEAD
   /* Картинка из <input type=file> → маленький data:URL (JPEG/PNG), чтобы вопрос с картинкой
      помещался в localStorage и в .js/.json-файл. Большие фото уменьшаются до maxSide px. */
   function imageToDataUrl(file, maxSide, quality) {
@@ -140,4 +141,7 @@
   }
 
   Quiz.u = { add: add, choose: choose, lightbox: lightbox, imageToDataUrl: imageToDataUrl, el: el, clear: clear, shuffle: shuffle, hash: hash, slugify: slugify, download: download };
+=======
+  Quiz.u = { add: add, choose: choose, el: el, clear: clear, shuffle: shuffle, hash: hash, slugify: slugify, download: download };
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
 })();
