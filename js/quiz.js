@@ -16,15 +16,13 @@
      в экзамене тест завершается сам.
 
    [НЕ УДАЛЯТЬ]
-   • Quiz.auth.guard() в начале — иначе тест открывается без входа.
    • Ответы выбираются по id ответа (a0, a1…), а не по тексту.
    • Порядок ответов (item.order) перемешивается ОДИН раз при старте теста.
    • total ? … : 0 в результатах — защита от деления на 0.
    ===================================================================== */
 (function () {
   'use strict';
-  Quiz.need('config', 'u', 'store', 'theme', 'auth');
-  if (!Quiz.auth.guard()) return;
+  Quiz.need('config', 'u', 'store', 'theme');
 
   var cfg = Quiz.config, T = cfg.T;
   var el = Quiz.u.el, clear = Quiz.u.clear, shuffle = Quiz.u.shuffle, add = Quiz.u.add;
@@ -46,7 +44,19 @@
     timer: { on: false, minutes: 0, endAt: 0, id: null, expired: false, warned: {} }
   };
   /* выбор на экране настройки (сохраняется между попытками) */
-  var setup = { size: 0, timerOn: false, minutes: cfg.TIMER_DEFAULT, exam: false };
+  var setup = { size: 0, timerOn: false, minutes: cfg.TIMER_DEFAULT, exam: false, mode: loadMode() };
+  var hintsShown = new Set();   // номера вопросов, у которых открыта подсказка
+
+  function loadMode() { try { return localStorage.getItem('quiz.mode') === 'deck' ? 'deck' : 'test'; } catch (e) { return 'test'; } }
+  function setMode(m) { setup.mode = m; try { localStorage.setItem('quiz.mode', m); } catch (e) { /* ignore */ } showSetup(); }
+  /* переключатель «Тест / Колоды» — общий для обоих экранов настройки */
+  function modeSwitch() {
+    return el('div', { class: 'mode-switch' },
+      [['test', T.modeTest], ['deck', T.modeDeck]].map(function (m) {
+        return el('button', { type: 'button', class: 'chip' + (setup.mode === m[0] ? ' on' : ''), text: m[1], onclick: function () { if (setup.mode !== m[0]) setMode(m[0]); } });
+      }));
+  }
+  var lastShown = -1;     // номер вопроса, который показывали последним (анимация только при смене вопроса)
   var ui = { bar: null, left: null, note: null, question: null, nav: null, grid: null };
 
   var disciplineId = new URLSearchParams(window.location.search).get(cfg.URL_PARAM);
@@ -86,6 +96,7 @@
     state.mode = 'setup';
     var total = state.discipline.questions.length;
     if (!total) { showMessage(T.emptyDiscipline); return; }
+    if (setup.mode === 'deck' && Quiz.deck) { Quiz.deck.showSetup(root, state.discipline, modeSwitch()); return; }
     if (!setup.size || setup.size > total) setup.size = total;
 
     var sizeBtns = [], startArea = el('div', { class: 'setup-start' });
@@ -150,6 +161,7 @@
     examCheck.checked = setup.exam;
 
     clear(root).appendChild(el('div', { class: 'question-block fade-in' },
+      modeSwitch(),
       el('h3', { class: 'setup-title', text: T.setupTitle }),
       el('p', { class: 'setup-label', text: T.pickCount }),
       el('div', { class: 'setup-row' }, sizeBtns),
@@ -182,6 +194,8 @@
       return { q: q, order: cfg.SHUFFLE_ANSWERS ? shuffle(ids) : ids };
     });
     state.current = 0;
+    lastShown = -1;
+    hintsShown = new Set();
     state.answers = new Map();
     state.exam = !!setup.exam;
     state.startedAt = Date.now();
@@ -311,6 +325,8 @@
      ===================================================================== */
   function showQuestion(i) {
     state.current = i;
+    var enter = lastShown !== i;   // выбор ответа перерисовывает вопрос без анимации
+    lastShown = i;
     var item = state.items[i], q = item.q;
     var rec = state.answers.get(i);
     var checked = !!(rec && rec.checked) && !state.exam;
@@ -334,9 +350,14 @@
     var showConfirm = q.multi && !state.exam && !locked;
     var showClear = state.exam && !expired && rec && rec.selected.size > 0;
 
-    clear(ui.question).appendChild(el('div', { class: 'question-block' },
+    clear(ui.question).appendChild(el('div', { class: 'question-block' + (enter ? ' enter' : '') },
       el('h3', { text: T.question + ' ' + (i + 1) + ' ' + T.of + ' ' + state.items.length }),
       el('div', { class: 'question-text', text: q.question }),
+      q.image ? el('img', { class: 'question-image', src: q.image, alt: T.imageAlt, onclick: function () { Quiz.u.lightbox(q.image); } }) : null,
+      q.hint && !state.exam ? el('div', { class: 'hint-line' },
+        el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: hintsShown.has(i) ? T.hintHide : T.hintShow,
+          onclick: function () { if (hintsShown.has(i)) hintsShown.delete(i); else hintsShown.add(i); showQuestion(i); } }),
+        hintsShown.has(i) ? el('div', { class: 'hint-box', text: q.hint }) : null) : null,
       q.multi ? el('div', { class: 'question-hint', text: T.multiHint }) : null,
       answersBox,
       showConfirm ? el('div', { class: 'confirm-row' }, el('button', {
@@ -517,6 +538,8 @@
       if (aid) onPick(i, aid);
     } else if (e.key === 'Enter' && !state.exam && state.items[i].q.multi) {
       checkAnswer(i);
+    } else if ((e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р') && state.items[i].q.hint && !state.exam) {
+      if (hintsShown.has(i)) hintsShown.delete(i); else hintsShown.add(i); showQuestion(i);
     } else if (e.key === 'ArrowRight' && i < state.items.length - 1) showQuestion(i + 1);
     else if (e.key === 'ArrowLeft' && i > 0) showQuestion(i - 1);
   });

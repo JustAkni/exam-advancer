@@ -89,5 +89,55 @@
     return node;
   }
 
-  Quiz.u = { add: add, el: el, clear: clear, shuffle: shuffle, hash: hash, slugify: slugify, download: download };
+  /* choose(заголовок, текст, [{label, value, cls}]) → Promise со value нажатой кнопки (null — окно закрыли).
+     Красивая замена confirm() с несколькими вариантами. */
+  function choose(title, text, buttons) {
+    return new Promise(function (resolve) {
+      var back;
+      function done(v) { back.remove(); resolve(v); }
+      back = el('div', { class: 'sheet-back', onclick: function (e) { if (e.target === back) done(null); } },
+        el('div', { class: 'sheet framed' },
+          el('h3', { text: title }),
+          el('p', { text: text, style: 'white-space:pre-wrap;margin-bottom:16px' }),
+          el('div', { class: 'toolbar', style: 'margin:0' }, buttons.map(function (b) {
+            return el('button', { class: 'btn ' + (b.cls || 'btn-ghost'), type: 'button', text: b.label, onclick: function () { done(b.value); } });
+          }))));
+      document.body.appendChild(back);
+    });
+  }
+
+  /* Картинка из <input type=file> → маленький data:URL (JPEG/PNG), чтобы вопрос с картинкой
+     помещался в localStorage и в .js/.json-файл. Большие фото уменьшаются до maxSide px. */
+  function imageToDataUrl(file, maxSide, quality) {
+    maxSide = maxSide || 900; quality = quality || 0.82;
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { reject(new Error('Нужна картинка PNG, JPG, WEBP или GIF.')); return; }
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var k = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);   // прозрачность → белый фон
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        var out = c.toDataURL('image/jpeg', quality);
+        for (var q = quality; out.length > 260000 && q > 0.4; q -= 0.1) out = c.toDataURL('image/jpeg', q);
+        resolve(out);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Не удалось открыть картинку.')); };
+      img.src = url;
+    });
+  }
+
+  /* Показать картинку крупно; клик / Esc — закрыть. */
+  function lightbox(src) {
+    var back = el('div', { class: 'sheet-back', style: 'cursor:zoom-out', onclick: close }, el('img', { class: 'lightbox-img', src: src, alt: '' }));
+    function close() { back.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(back);
+  }
+
+  Quiz.u = { add: add, choose: choose, lightbox: lightbox, imageToDataUrl: imageToDataUrl, el: el, clear: clear, shuffle: shuffle, hash: hash, slugify: slugify, download: download };
 })();
