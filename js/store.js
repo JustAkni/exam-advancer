@@ -1,13 +1,13 @@
 /* =====================================================================
    js/store.js — ВСЯ работа с данными (дисциплины и вопросы).
-   Страницы (index / quiz / admin) НЕ читают файлы и localStorage сами —
+   Страницы (index / quiz / compiler) НЕ читают файлы и localStorage сами —
    только через Quiz.store. Благодаря этому формат хранения можно менять
    (например, перейти на сервер), не трогая остальной код.
 
    ОТКУДА БЕРУТСЯ ДАННЫЕ
    1) Файлы:  data/manifest.js  →  список id,
               data/disciplines/<id>.js  →  сами вопросы.
-   2) Браузер (localStorage): то, что создано/исправлено в admin.html.
+   2) Браузер (localStorage): то, что создано в compiler.html.
       Если id совпадает с файловой дисциплиной — «правка» перекрывает файл
       (origin = 'override'); новый id — «локальная» (origin = 'local').
 
@@ -43,6 +43,14 @@
   /* Возвращает {errors:[…], question:null|{…}}.
      Для админки errors — подсказки пользователю; при загрузке файлов
      невалидные вопросы просто пропускаются (и попадают в warnings()). */
+  /* Картинка к вопросу: data:image/… (загружена в редакторе), https://… или путь к файлу рядом с сайтом.
+     Всё остальное (в т.ч. javascript:) отбрасывается — адрес попадает в <img src>. */
+  var IMG_OK = /^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+|https?:\/\/[^\s"'<>]+|[\w\-.\/]+\.(png|jpe?g|webp|gif|svg))$/i;
+  function cleanImage(v) {
+    v = str(v);
+    return v && v.length < 2500000 && IMG_OK.test(v) ? v : '';
+  }
+
   function checkQuestion(raw) {
     var errors = [];
     var text = str(raw && raw.question);
@@ -70,6 +78,8 @@
            варианты (в старой версии выбор искался по тексту → подсвечивались оба). */
         answers: answers.map(function (a, i) { return { id: 'a' + i, text: a.text, correct: a.correct }; }),
         explanation: str(raw.explanation),
+        hint: str(raw.hint),          // подсказка (показывается по кнопке 💡)
+        image: cleanImage(raw.image), // картинка к вопросу
         multi: correctCount > 1
       }
     };
@@ -127,6 +137,8 @@
       questions: d.questions.map(function (q) {
         var o = { id: q.id, question: q.question, answers: q.answers.map(function (a) { return { text: a.text, correct: a.correct }; }) };
         if (q.explanation) o.explanation = q.explanation;
+        if (q.hint) o.hint = q.hint;
+        if (q.image) o.image = q.image;
         return o;
       })
     };
@@ -319,14 +331,33 @@
     return [];
   }
 
-  function importData(obj) {
+  /* Какие id из файла уже есть у пользователя (для вопроса «заменить / объединить / копия»). */
+  function conflicts(obj) {
+    return toDisciplineList(obj).map(function (raw) {
+      var id = str(raw && raw.id) || u.slugify(raw && raw.title) || '';
+      return get(id);
+    }).filter(Boolean).map(function (d) { return d.title; });
+  }
+
+  /* mode: 'replace' (по умолчанию) — заменить дисциплину с тем же id;
+           'merge'   — добавить вопросы к существующей (точные повторы убираются);
+           'copy'    — сохранить рядом под новым id. */
+  function importData(obj, mode) {
     var list = toDisciplineList(obj), skipped = [], count = 0;
     var data = readLocal();
     list.forEach(function (raw) {
       var r = Object.assign({}, raw);
       if (!str(r.id)) r.id = u.slugify(r.title) || 'discipline';
+      var ex = get(r.id);
+      if (ex && mode === 'copy') { r.id = uniqueId(r.id); r.title = (str(r.title) || r.id) + ' (копия)'; }
+      else if (ex && mode === 'merge') {
+        var old = toRaw(ex);
+        r.questions = old.questions.concat(Array.isArray(r.questions) ? r.questions : []);
+        r.title = old.title; r.description = old.description;
+      }
       var n = normalizeDiscipline(r);
       if (n.error) { skipped.push(n.error); return; }
+      if (ex && mode === 'merge') n.discipline.questions = removeDuplicates(n.discipline.questions);
       data.disciplines[n.discipline.id] = toRaw(n.discipline);
       count++;
     });
@@ -334,6 +365,63 @@
     var w = writeLocal(data);
     if (w.ok) merge();
     return { ok: w.ok, imported: count, skipped: skipped, error: w.error };
+  }
+
+  /* ---------- чтение файла дисциплины .js БЕЗ выполнения кода ----------
+     Файл вида  (window.QUIZ_DATA = …).push({ id: "…", title: "…", questions: [ … ] });
+     Берём объект внутри push( … ), аккуратно превращаем его в JSON (ключи без кавычек,
+     одинарные кавычки, комментарии, лишние запятые) и разбираем JSON.parse.
+     Чужой .js никогда не запускается — поэтому его безопасно импортировать. */
+  function jsLiteralToJson(src, from) {
+    var n = src.length, i = from, depth = 0, out = '';
+    function skipWs(j) {
+      while (j < n) {
+        var c = src.charAt(j);
+        if (/\s/.test(c)) j++;
+        else if (c === '/' && src.charAt(j + 1) === '/') { while (j < n && src.charAt(j) !== '\n') j++; }
+        else if (c === '/' && src.charAt(j + 1) === '*') { var e = src.indexOf('*/', j + 2); j = e < 0 ? n : e + 2; }
+        else break;
+      }
+      return j;
+    }
+    for (;;) {
+      i = skipWs(i);
+      if (i >= n) throw new Error('файл оборван: не найдена закрывающая скобка');
+      var ch = src.charAt(i);
+      if (ch === '{' || ch === '[') { depth++; out += ch; i++; }
+      else if (ch === '}' || ch === ']') { depth--; out += ch; i++; if (depth === 0) return out; }
+      else if (ch === ',') { var j = skipWs(i + 1); if (src.charAt(j) === '}' || src.charAt(j) === ']') i = j; else { out += ','; i++; } }
+      else if (ch === ':') { out += ':'; i++; }
+      else if (ch === '"' || ch === "'") {
+        var q = ch, str2 = ''; i++;
+        while (i < n && src.charAt(i) !== q) {
+          var c2 = src.charAt(i);
+          if (c2 === '\\') { var nx = src.charAt(i + 1); str2 += nx === "'" ? "'" : '\\' + nx; i += 2; }
+          else { str2 += c2 === '"' ? '\\"' : c2 === '\n' ? '\\n' : c2 === '\r' ? '' : c2; i++; }
+        }
+        out += '"' + str2 + '"'; i++;
+      } else if (/[A-Za-z_$]/.test(ch)) {
+        var m = /^[A-Za-z_$][\w$]*/.exec(src.slice(i))[0], k = skipWs(i + m.length);
+        if (src.charAt(k) === ':') out += '"' + m + '"';
+        else if (m === 'true' || m === 'false' || m === 'null') out += m;
+        else throw new Error('неожиданное слово «' + m + '» — файл содержит код, а не данные');
+        i += m.length;
+      } else if (/[-+0-9.]/.test(ch)) {
+        var num = /^[-+0-9.eE]+/.exec(src.slice(i))[0]; out += num; i += num.length;
+      } else throw new Error('неожиданный символ «' + ch + '»');
+    }
+  }
+
+  function parseDisciplineJs(text) {
+    var src = String(text || '');
+    var p = src.indexOf('.push(');
+    var b = p < 0 ? -1 : src.indexOf('{', p);
+    if (b < 0) throw new Error('Это не файл дисциплины: не найдено «(window.QUIZ_DATA = …).push({…})».');
+    var raw;
+    try { raw = JSON.parse(jsLiteralToJson(src, b)); }
+    catch (e) { throw new Error('Не удалось прочитать файл: ' + e.message); }
+    if (!raw || !Array.isArray(raw.questions)) throw new Error('В файле нет списка questions.');
+    return raw;
   }
 
   function exportAll() {
@@ -345,7 +433,7 @@
     var r = toRaw(d);
     var safeTitle = String(r.title).replace(/\*\//g, '* /').replace(/[\r\n]+/g, ' ');
     var lines = r.questions.map(function (q) { return '    ' + JSON.stringify(q); });
-    return '/* Дисциплина: ' + safeTitle + '. Создано в admin.html.\n' +
+    return '/* Дисциплина: ' + safeTitle + '. Создано в compiler.html.\n' +
       '   Положите файл в ' + cfg.DATA_DIR + r.id + '.js и добавьте "' + r.id + '" в ' + cfg.MANIFEST_FILE + '.\n' +
       '   [НЕ УДАЛЯТЬ] обёртку (window.QUIZ_DATA = …push) — по ней store.js находит дисциплину. */\n' +
       '(window.QUIZ_DATA = window.QUIZ_DATA || []).push({\n' +
@@ -398,12 +486,14 @@
      Теги можно писать и в одну строку, и на отдельных строках; регистр не важен.
      Если после последнего <variant> стоит <question> — начинается новый вопрос.
      opts.firstCorrect — сколько ПЕРВЫХ вариантов считать правильными (по умолчанию 1).
+     <hint> текст подсказки — необязательно; <image> адрес картинки — необязательно
+     (оба относятся к последнему <question>).
      Тег <right> вместо <variant> явно помечает правильный вариант: если в вопросе
      есть хотя бы один <right>, правилом «первые N» этот вопрос не обрабатывается. */
   function parseTagged(text, opts) {
     var firstCorrect = Math.max(1, parseInt(opts && opts.firstCorrect, 10) || 1);
-    var src = String(text || '').replace(/\r\n?/g, '\n').replace(/<\/\s*(question|variant|right)\s*>/gi, '');
-    var re = /<\s*(question|variant|right)\s*>/gi, m, marks = [];
+    var src = String(text || '').replace(/\r\n?/g, '\n').replace(/<\/\s*(question|variant|right|hint|image)\s*>/gi, '');
+    var re = /<\s*(question|variant|right|hint|image)\s*>/gi, m, marks = [];
     while ((m = re.exec(src))) marks.push({ tag: m[1].toLowerCase(), start: m.index, end: re.lastIndex });
 
     var questions = [], errors = [], cur = null, qNo = 0;
@@ -429,7 +519,11 @@
         answers = answers.filter(function (a) { return a.text; });
         if (answers.length < 2 || !answers.some(function (a) { return a.correct; })) return;
       }
-      questions.push({ question: q.text, answers: answers });
+      var out = { question: q.text, answers: answers };
+      if (q.hint) out.hint = q.hint;
+      if (q.image && cleanImage(q.image)) out.image = cleanImage(q.image);
+      else if (q.image) errors.push('Вопрос ' + label + ': <image> должен быть адресом картинки (https://… или файл .png/.jpg) — пропущен.');
+      questions.push(out);
     }
 
     if (marks.length && src.slice(0, marks[0].start).trim()) {
@@ -437,7 +531,9 @@
     }
     marks.forEach(function (mk, i) {
       var body = clean(src.slice(mk.end, i + 1 < marks.length ? marks[i + 1].start : src.length));
-      if (mk.tag === 'question') { flush(); cur = { no: ++qNo, text: body, variants: [] }; }
+      if (mk.tag === 'question') { flush(); cur = { no: ++qNo, text: body, variants: [], hint: '', image: '' }; }
+      else if (mk.tag === 'hint' && cur) cur.hint = body;
+      else if (mk.tag === 'image' && cur) cur.image = body;
       else if (cur) cur.variants.push({ text: body, right: mk.tag === 'right' });
       else errors.push('<' + mk.tag + '> до первого <question> проигнорирован.');
     });
@@ -464,7 +560,7 @@
     load: load, all: all, get: get, hasFile: hasFile, warnings: warnings, uniqueId: uniqueId,
     isValidId: isValidId, checkQuestion: checkQuestion, removeDuplicates: removeDuplicates,
     saveDiscipline: saveDiscipline, removeLocal: removeLocal,
-    importData: importData, exportAll: exportAll,
+    importData: importData, conflicts: conflicts, parseDisciplineJs: parseDisciplineJs, exportAll: exportAll,
     serializeFile: serializeFile, serializeManifest: serializeManifest, parseBulk: parseBulk,
     _toRaw: toRaw // для служебных скриптов
   };
