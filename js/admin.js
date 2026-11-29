@@ -208,10 +208,19 @@
 
     var actions = [
       el('button', {
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
         class: 'btn btn-success', type: 'button', text: '➕ Новый вопрос',
         onclick: function () { state.editing = -1; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       }),
       el('button', {
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
         class: 'btn btn-primary', type: 'button', text: '⬇ Экспорт (.js)',
         onclick: function () { u.download(d.id + '.js', store.serializeFile(d), 'text/javascript'); }
       })

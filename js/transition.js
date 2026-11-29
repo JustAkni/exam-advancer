@@ -1,6 +1,10 @@
 /* =====================================================================
    js/transition.js — анимация перехода между страницами.
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
    Как выглядит: клик по внутренней ссылке → окно размывается, а по экрану
    «лепестками» падают торты 🍰, печенье 🍪 и чай 🍵 — их сносит ветром, и всё
    исчезает вместе с окном. Новая страница выходит из размытия, а последние
@@ -14,10 +18,29 @@
    • Выключается: в ⚙ → «Украшения» → «Анимация перехода» или если в системе включено
      «уменьшить движение». Тогда страницы переключаются мгновенно.
    Ссылки с target="_blank", download, якоря и чужие сайты не трогаются.
+<<<<<<< HEAD
+=======
+=======
+   Как работает: клик по внутренней ссылке → по экрану наискосок выезжает
+   деревянный «занавес» (.curtain) → страница меняется → на новой странице
+   занавес уезжает в другую сторону, а панели и записки появляются сами (CSS).
+
+   Новая страница узнаёт, что пришла «через занавес», по флагу sessionStorage 'pt':
+   его читает маленький скрипт в <head> каждой страницы и ставит класс
+   html.pt-arrive (занавес уже закрывает экран до первой отрисовки — без «вспышки»).
+
+   Отключается само, если в системе включено «уменьшить движение».
+   Ссылки с target="_blank", download, якоря и ссылки на другие сайты не трогаются.
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
    ===================================================================== */
 (function () {
   'use strict';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
   var busy = false, layer = null;
   var ITEMS = ['🍰', '🍪', '🍵', '🍰', '🍪', '🍵', '🍰', '🍪'];   // чай — в каждой «горсти»
   var LEAVE_MS = 850;
@@ -48,10 +71,20 @@
     document.body.appendChild(box);
     return box;
   }
+<<<<<<< HEAD
+=======
+=======
+  var busy = false, curtain = null;
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
 
   function go(url) {
     if (busy) return;
     busy = true;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
     layer = petals(window.innerWidth < 700 ? 14 : 24, false);
     void layer.offsetWidth;                     // зафиксировать начальное состояние, затем запустить размытие
     layer.classList.add('go');
@@ -61,6 +94,22 @@
 
   document.addEventListener('click', function (e) {
     if (!enabled() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+<<<<<<< HEAD
+=======
+=======
+    curtain = document.createElement('div');
+    curtain.className = 'curtain';
+    document.body.appendChild(curtain);
+    void curtain.offsetWidth;                 // запустить CSS-анимацию
+    curtain.classList.add('go');
+    try { sessionStorage.setItem('pt', '1'); } catch (e) { /* приватный режим */ }
+    setTimeout(function () { window.location.href = url; }, 430);
+  }
+
+  document.addEventListener('click', function (e) {
+    if (reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
     var u;
@@ -71,6 +120,10 @@
     go(u.href);
   });
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
   /* новая страница: дать долететь паре «лепестков» и снять флаг размытия */
   function arrived() {
     var h = document.documentElement;
@@ -85,6 +138,16 @@
     if (e.persisted) {
       busy = false;
       if (layer) { layer.remove(); layer = null; }
+<<<<<<< HEAD
+=======
+=======
+  /* Возврат кнопкой «Назад»: страница достаётся из кэша вместе с закрытым занавесом — убираем. */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      busy = false;
+      if (curtain) { curtain.remove(); curtain = null; }
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
       document.documentElement.classList.remove('pt-arrive');
     }
   });
