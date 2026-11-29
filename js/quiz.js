@@ -44,6 +44,13 @@
     timer: { on: false, minutes: 0, endAt: 0, id: null, expired: false, warned: {} }
   };
   /* выбор на экране настройки (сохраняется между попытками) */
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
+>>>>>>> eb904542e95033bbd004d1c077971fb1b93e7b7d
   var setup = { size: 0, timerOn: false, minutes: cfg.TIMER_DEFAULT, exam: false, mode: loadMode() };
   var hintsShown = new Set();   // номера вопросов, у которых открыта подсказка
 
@@ -56,6 +63,15 @@
         return el('button', { type: 'button', class: 'chip' + (setup.mode === m[0] ? ' on' : ''), text: m[1], onclick: function () { if (setup.mode !== m[0]) setMode(m[0]); } });
       }));
   }
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+=======
+  var setup = { size: 0, timerOn: false, minutes: cfg.TIMER_DEFAULT, exam: false };
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
+>>>>>>> eb904542e95033bbd004d1c077971fb1b93e7b7d
   var lastShown = -1;     // номер вопроса, который показывали последним (анимация только при смене вопроса)
   var ui = { bar: null, left: null, note: null, question: null, nav: null, grid: null };
 
@@ -195,7 +211,18 @@
     });
     state.current = 0;
     lastShown = -1;
+<<<<<<< HEAD
     hintsShown = new Set();
+=======
+<<<<<<< HEAD
+    hintsShown = new Set();
+=======
+<<<<<<< HEAD
+    hintsShown = new Set();
+=======
+>>>>>>> e00ed1aa5a04c9021f68d4cc0dcc35fddecd3dc1
+>>>>>>> dbb78f7e63d952c08483847cb3cfd8ff288d5c97
+>>>>>>> eb904542e95033bbd004d1c077971fb1b93e7b7d
     state.answers = new Map();
     state.exam = !!setup.exam;
     state.startedAt = Date.now();
